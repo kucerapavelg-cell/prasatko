@@ -66,6 +66,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .tile b{font-size:20px;font-weight:800}
 .tile small{font-size:14px;color:var(--muted);line-height:1.1}
 .menu-hint{margin-top:18px;color:var(--muted);font-size:14px;text-align:center}
+.menu-ver{margin:6px 0 0;color:var(--muted);font-size:13px;text-align:center;opacity:.8}
 @media (min-aspect-ratio:5/4){.tiles{grid-template-columns:repeat(3,1fr);width:min(100%,640px)}}
 @media (max-height:680px){#s-menu h1{margin-bottom:10px}.tiles{gap:10px}.tile{padding:10px 6px 8px}.tile .emo{font-size:min(15vw,9vh,60px)}.tile b{font-size:18px}.tile small{font-size:13px}.menu-hint{margin-top:10px}}
 
@@ -245,6 +246,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
       <button class="tile" data-go="wc"><span class="emo">🚽</span><b>Na záchod</b><small>ééé = kakat, čůrat</small></button>
     </div>
     <p class="menu-hint">Ve hře: zpět do menu = podržet 🏠, nastavení = podržet ⚙️, mluvíte s dítětem = držet 🤫</p>
+    <p class="menu-ver" id="verTag">couchi games · webová verze</p>
   </div>
 </section>
 
@@ -500,7 +502,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
     <label class="check"><input id="voice" type="checkbox"> Hlas říká slova</label>
     <p class="hint hidden" id="voiceHint" style="margin:-6px 0 10px">Český hlas v zařízení nenalezen, slova se jen ukazují.</p>
     <label class="check"><input id="manual" type="checkbox"> Tlačítko 🐾 pro ruční posun</label>
-    <p class="hint hidden" id="appInfo" style="margin:4px 0 12px"><a href="privacy.html" style="color:var(--accent);font-weight:700">Ochrana soukromí</a> · couchi game</p>
+    <p class="hint hidden" id="appInfo" style="margin:4px 0 12px"><a href="privacy.html" style="color:var(--accent);font-weight:700">Ochrana soukromí</a> · couchi games · <span id="appVer"></span></p>
     <p class="hint" id="aboutLink" style="margin:4px 0 12px"><a href="index.html" style="color:var(--accent);font-weight:700">O aplikaci, tipy pro rodiče a podpora projektu →</a></p>
     <div style="text-align:center;margin-top:8px"><button id="closeSet" class="big" style="font-size:20px;padding:8px 30px">Hotovo</button></div>
   </div>
@@ -515,7 +517,9 @@ try{Object.assign(S,JSON.parse(localStorage.getItem('prasatko-hry')||'{}'));}cat
 const save=()=>{try{localStorage.setItem('prasatko-hry',JSON.stringify(S));}catch(e){}};
 /* Android aplikace: jen „jakýkoli hlas“ (nic neodchází z telefonu), bez odkazů na web */
 const IN_APP=!!window.AndroidApp;
-if(IN_APP){S.mode='any';$('#modeRow').classList.add('hidden');$('#aboutLink').classList.add('hidden');$('#appInfo').classList.remove('hidden');}
+if(IN_APP){S.mode='any';$('#modeRow').classList.add('hidden');$('#aboutLink').classList.add('hidden');$('#appInfo').classList.remove('hidden');
+  let v='';try{v=AndroidApp.version();}catch(e){}
+  $('#verTag').textContent='couchi games · aplikace pro Android, verze '+v;$('#appVer').textContent='verze '+v;}
 const rand=(a,b)=>a+Math.random()*(b-a);
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');

@@ -1,5 +1,5 @@
 // Při každé změně souborů zvyšte číslo verze, aby se aplikace u všech aktualizovala.
-const CACHE = 'prasatko-v8';
+const CACHE = 'prasatko-v9';
 const FILES = ['./', './index.html', './app.html', './manifest.webmanifest',
   './privacy.html', './fonts/fonts.css', './fonts/baloo2-latin.woff2', './fonts/baloo2-latin-ext.woff2',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-64.png'];
