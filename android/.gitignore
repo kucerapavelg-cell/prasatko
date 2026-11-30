@@ -1,0 +1,8 @@
+.gradle/
+build/
+app/build/
+local.properties
+# podpisový klíč a hesla nikdy do gitu
+keystore.properties
+*.jks
+*.keystore

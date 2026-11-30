@@ -1,0 +1,85 @@
+import javax.inject.Inject
+
+plugins {
+    id 'com.android.application'
+}
+
+// Webová část hry (app.html, písmo, ikony) se při sestavení zkopíruje do aplikace,
+// takže aplikace funguje bez internetu a je vždy stejná jako web.
+abstract class CopyWeb extends DefaultTask {
+    static final List<String> FILES = ['app.html', 'privacy.html', 'manifest.webmanifest', 'fonts/**', 'icons/**']
+    @InputFiles @PathSensitive(PathSensitivity.RELATIVE) abstract ConfigurableFileCollection getWebFiles()
+    @Internal abstract DirectoryProperty getWebRoot()
+    @OutputDirectory abstract DirectoryProperty getOutputDir()
+    @Inject abstract FileSystemOperations getFs()
+    @TaskAction void copy() {
+        def root = webRoot.get().asFile
+        def out = outputDir.get().dir('www').asFile
+        fs.sync { spec ->
+            spec.from(root) { s -> s.include(FILES) }
+            spec.into(out)
+        }
+    }
+}
+
+def webRootDir = rootProject.layout.projectDirectory.dir('..')
+def copyWeb = tasks.register('copyWeb', CopyWeb) {
+    webRoot.set(webRootDir)
+    webFiles.from(fileTree(webRootDir) { include(CopyWeb.FILES) })
+    outputDir.set(layout.buildDirectory.dir('generated/web'))
+}
+
+// Podpis pro Google Play: údaje jsou v android/keystore.properties (není v gitu).
+def keystoreProps = new Properties()
+def keystoreFile = rootProject.file('keystore.properties')
+if (keystoreFile.exists()) keystoreFile.withInputStream { keystoreProps.load(it) }
+
+android {
+    namespace 'com.couchigame.prasatko'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'com.couchigame.prasatko'
+        minSdk 24
+        targetSdk 36
+        versionCode 1
+        versionName '1.0'
+    }
+
+    signingConfigs {
+        release {
+            if (keystoreFile.exists()) {
+                storeFile rootProject.file(keystoreProps['storeFile'])
+                storePassword keystoreProps['storePassword']
+                keyAlias keystoreProps['keyAlias']
+                keyPassword keystoreProps['keyPassword']
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (keystoreFile.exists()) signingConfig signingConfigs.release
+        }
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        variant.sources.assets.addGeneratedSourceDirectory(copyWeb, { it.outputDir })
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.14.0'
+}
