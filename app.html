@@ -12,9 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Prasátko">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="fonts/fonts.css" rel="stylesheet">
 <style>
 :root{
   --sky1:#a9dcff; --sky2:#e3f4ff; --grass1:#a6db6e; --grass2:#74bd48;
@@ -480,7 +478,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 <div id="settings" class="overlay hidden">
   <div class="card">
     <h2 style="font-size:26px;text-align:center">Nastavení</h2>
-    <div class="row">
+    <div class="row" id="modeRow">
       <label>Na co hry reagují</label>
       <div class="seg" id="modeSeg"><button data-m="any">Jakýkoli hlas</button><button data-m="word">Konkrétní slovo</button></div>
       <p class="hint" id="modeHint">„Prasátko/chro“, „kuk“, „balón/gól/kop“, „ham/mňam“, „kakat/čůrat“. Rozpoznání slov je zkušební a u malých dětí nemusí fungovat.</p>
@@ -502,7 +500,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
     <label class="check"><input id="voice" type="checkbox"> Hlas říká slova</label>
     <p class="hint hidden" id="voiceHint" style="margin:-6px 0 10px">Český hlas v zařízení nenalezen, slova se jen ukazují.</p>
     <label class="check"><input id="manual" type="checkbox"> Tlačítko 🐾 pro ruční posun</label>
-    <p class="hint" style="margin:4px 0 12px"><a href="index.html" style="color:var(--accent);font-weight:700">O aplikaci, tipy pro rodiče a podpora projektu →</a></p>
+    <p class="hint hidden" id="appInfo" style="margin:4px 0 12px"><a href="privacy.html" style="color:var(--accent);font-weight:700">Ochrana soukromí</a> · couchi game</p>
+    <p class="hint" id="aboutLink" style="margin:4px 0 12px"><a href="index.html" style="color:var(--accent);font-weight:700">O aplikaci, tipy pro rodiče a podpora projektu →</a></p>
     <div style="text-align:center;margin-top:8px"><button id="closeSet" class="big" style="font-size:20px;padding:8px 30px">Hotovo</button></div>
   </div>
 </div>
@@ -514,6 +513,9 @@ const DEF={mode:'any',lvl:45,pigSec:4,kukN:5,ballN:4,hamN:8,wcN:3,sfx:true,voice
 const S=Object.assign({},DEF);
 try{Object.assign(S,JSON.parse(localStorage.getItem('prasatko-hry')||'{}'));}catch(e){}
 const save=()=>{try{localStorage.setItem('prasatko-hry',JSON.stringify(S));}catch(e){}};
+/* Android aplikace: jen „jakýkoli hlas“ (nic neodchází z telefonu), bez odkazů na web */
+const IN_APP=!!window.AndroidApp;
+if(IN_APP){S.mode='any';$('#modeRow').classList.add('hidden');$('#aboutLink').classList.add('hidden');$('#appInfo').classList.remove('hidden');}
 const rand=(a,b)=>a+Math.random()*(b-a);
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -663,7 +665,7 @@ function startWords(){
   if(S.mode!=='word'){stopWords();return;}
   if(window.AndroidSR){try{AndroidSR.start('cs-CZ');recOn=true;}catch(e){}return;}
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR){$('#modeHint').textContent='Rozpoznávání slov tady nefunguje, hry reagují na jakýkoli hlas.';return;}
+  if(!SR){$('#modeHint').textContent='Rozpoznávání slov tady nefunguje, hry reagují na jakýkoli hlas.';S.mode='any';save();syncSettings();return;}
   if(recOn)return;
   rec=new SR();rec.lang='cs-CZ';rec.continuous=true;rec.interimResults=true;
   rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)onSpeechText(e.results[i][0].transcript);};
@@ -1072,7 +1074,7 @@ function loop(now){
 requestAnimationFrame(loop);
 go('menu');
 })();
-if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}
+if('serviceWorker' in navigator&&!window.AndroidApp){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}
 </script>
 </body>
 </html>
