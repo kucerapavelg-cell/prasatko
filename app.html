@@ -2,7 +2,7 @@
 <html lang="cs">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Prasátko a kamarádi</title>
 <meta name="theme-color" content="#ff6f9c">
 <meta name="description" content="Hry, ve kterých dětský hlas něco dokáže.">
@@ -45,10 +45,10 @@
   color-scheme: dark;
 }
 *{box-sizing:border-box}
-html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px);background:var(--cream)}
+html{height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:pan-x pan-y;scroll-padding-top:env(safe-area-inset-top,0px);background:var(--cream)}
 body{height:100%;margin:0;position:relative;overflow:hidden;color:var(--text);background:var(--cream);
   font-family:"Baloo 2","Trebuchet MS",system-ui,-apple-system,sans-serif;
-  -webkit-user-select:none;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  -webkit-user-select:none;user-select:none;touch-action:pan-x pan-y;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit}
 button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .screen{position:absolute;inset:0;overflow:hidden;display:none}
@@ -538,9 +538,16 @@ const A={ctx:null,an:null,buf:null,micOk:false,base:0.001,ignore:0,speaking:fals
   stream:null,src:null,started:false,restarting:false,silentSince:0,lastRestart:0,hush:false,hushEnd:0};
 let partyOn=false,settingsOn=false,manualHold=false,game=null,gameName='menu';
 function ctx(){
-  if(!A.ctx){const AC=window.AudioContext||window.webkitAudioContext;if(AC)A.ctx=new AC();}
+  if(!A.ctx){const AC=window.AudioContext||window.webkitAudioContext;if(AC){A.ctx=new AC();
+    // iPhone: řeč telefonu (speechSynthesis) přeruší zvuk stránky a mikrofon „zamrzne“, dokud se neťukne. Hned ho probudit.
+    A.ctx.onstatechange=()=>{if(A.ctx.state!=='running'&&A.started&&document.visibilityState==='visible')setTimeout(wakeAudio,150);};}}
   if(A.ctx&&A.ctx.state!=='running')A.ctx.resume().catch(()=>{});
   return A.ctx;
+}
+function wakeAudio(){
+  if(!A.started||document.visibilityState!=='visible')return;
+  if(A.ctx&&A.ctx.state!=='running')A.ctx.resume().catch(()=>{});
+  checkMic();
 }
 const mute=ms=>{A.ignore=Math.max(A.ignore,performance.now()+ms);};
 function noise(c,sec){const b=c.createBuffer(1,Math.ceil(c.sampleRate*sec),c.sampleRate),d=b.getChannelData(0);
@@ -587,7 +594,7 @@ function say(text){
   if(window.AndroidTTS){try{AndroidTTS.speak(text);}catch(e){}mute(500+text.length*60);return;}
   if(!csVoice)return;
   try{const u=new SpeechSynthesisUtterance(text);u.lang='cs-CZ';u.voice=csVoice;u.rate=0.9;u.pitch=1.2;
-    mute(3000);u.onend=()=>{A.ignore=performance.now()+250;};
+    mute(3000);u.onend=u.onerror=()=>{A.ignore=performance.now()+250;setTimeout(wakeAudio,100);};
     lastUtter=u;   // Chrome jinak větu občas zahodí dřív, než ji dořekne
     const busy=speechSynthesis.speaking||speechSynthesis.pending;
     if(busy)speechSynthesis.cancel();
@@ -614,7 +621,7 @@ async function startMic(){
 /* po zhasnutí obrazovky nebo přepnutí aplikace mikrofon občas „usne“: probudit ho */
 function micAsleep(){
   const t=A.stream&&A.stream.getAudioTracks()[0];
-  return !t||t.readyState==='ended'||t.muted||(A.silentSince&&performance.now()-A.silentSince>2000);
+  return !t||t.readyState==='ended'||t.muted||(A.ctx&&A.ctx.state!=='running')||(A.silentSince&&performance.now()-A.silentSince>2000);
 }
 function checkMic(){
   if(!A.started||A.restarting||document.visibilityState!=='visible')return;
@@ -626,6 +633,9 @@ async function keepAwake(){
   try{if('wakeLock' in navigator&&!wake&&document.visibilityState==='visible'){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{wake=null;});}}catch(e){}
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&A.started){keepAwake();checkMic();}});
+/* přiblížení dvěma prsty a dvojklepnutím vypnout (Safari na iPhonu ignoruje user-scalable=no) */
+['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault();},{passive:false});
 document.addEventListener('pointerdown',()=>{if(A.started){keepAwake();checkMic();}},true);
 const lvlDb=v=>-80+v*0.6;           // posuvník 0–100 = -80 až -20 dB
 const dbPos=db=>Math.max(0,Math.min(100,(db+80)/0.6));
@@ -637,6 +647,7 @@ function drawMeter(fill,mark,rms,thr){
 }
 function audioFrame(now){
   if(!A.micOk){A.speaking=false;$('#vuBar').classList.add('hidden');return;}
+  if(A.ctx.state!=='running'&&now-(A.lastWake||0)>700){A.lastWake=now;wakeAudio();}
   A.an.getFloatTimeDomainData(A.buf);
   let s=0;for(let i=0;i<A.buf.length;i++)s+=A.buf[i]*A.buf[i];
   const rms=Math.sqrt(s/A.buf.length);
