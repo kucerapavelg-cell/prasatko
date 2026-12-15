@@ -1,18 +1,18 @@
 # Vydání aplikace na Google Play
 
-Všechno potřebné je připravené. V Google Play Console stačí podle tohoto návodu vyplnit formuláře a nahrát soubor `prasatko-1.0.2.aab`.
+Všechno potřebné je připravené. V Google Play Console stačí podle tohoto návodu vyplnit formuláře a nahrát soubor `prasatko-1.0.3.aab`.
 
 ## Co máte k dispozici
 
 | Soubor | K čemu je |
 |---|---|
-| `prasatko-1.0.2.aab` | Aplikace pro nahrání do Google Play (podepsaná vaším klíčem) |
-| `prasatko-1.0.2-na-vyzkouseni.apk` | Stejná aplikace k přímé instalaci do telefonu, na vyzkoušení |
+| `prasatko-1.0.3.aab` | Aplikace pro nahrání do Google Play (podepsaná vaším klíčem) |
+| `prasatko-1.0.3-na-vyzkouseni.apk` | Stejná aplikace k přímé instalaci do telefonu, na vyzkoušení |
 | `upload-key.jks` + `keystore.properties` | **Podpisový klíč a jeho heslo.** Uložte si je na bezpečné místo (např. Google Disk nebo správce hesel). Bez nich nepůjde nahrát aktualizaci. Nikomu je neposílejte a nedávejte je na GitHub. |
 | `obrazky/` | Ikona, hlavní obrázek a 6 snímků obrazovky do obchodu |
 | `TEXTY.md` | Název, popisy a odpovědi do formulářů |
 
-Údaje o aplikaci: balíček `com.couchigame.prasatko`, verze 1.0.2 (číslo verze 3), funguje na Androidu 7.0 a novějším.
+Údaje o aplikaci: balíček `com.couchigame.prasatko`, verze 1.0.3 (číslo verze 4), funguje na Androidu 7.0 a novějším.
 
 ## 0. Než začnete
 
@@ -21,7 +21,7 @@ Všechno potřebné je připravené. V Google Play Console stačí podle tohoto 
 
 ## 1. Vyzkoušejte aplikaci v telefonu
 
-Pošlete si `prasatko-1.0.2-na-vyzkouseni.apk` do telefonu a otevřete ho (telefon se zeptá, zda povolit instalaci z neznámého zdroje). Zkontrolujte mikrofon, hlas a všechny hry.
+Pošlete si `prasatko-1.0.3-na-vyzkouseni.apk` do telefonu a otevřete ho (telefon se zeptá, zda povolit instalaci z neznámého zdroje). Zkontrolujte mikrofon, hlas a všechny hry.
 Před instalací verze z Google Play tuto zkušební verzi **odinstalujte** (je podepsaná jinak a přes ni se ta z obchodu nenainstaluje).
 
 Hlas v aplikaci používá převod textu na řeč v telefonu. Pokud aplikace nemluví: Nastavení telefonu → Usnadnění / Systém → Převod textu na řeč → nainstalovat češtinu (hlasová data Google).
@@ -56,7 +56,7 @@ Odpovědi jsou v `TEXTY.md`, části „Formuláře“. Projděte postupně:
 
 1. Testování → **Uzavřené testování** → Vytvořit stopu (nebo použít „Alpha“).
 2. Testeři → Vytvořit seznam e-mailů → vložit 12+ e-mailů.
-3. **Vytvořit vydání** → při prvním nahrání potvrďte **Podepisování aplikací ve službě Google Play** (doporučené, Google pak hlídá hlavní klíč) → nahrajte `prasatko-1.0.2.aab`.
+3. **Vytvořit vydání** → při prvním nahrání potvrďte **Podepisování aplikací ve službě Google Play** (doporučené, Google pak hlídá hlavní klíč) → nahrajte `prasatko-1.0.3.aab`.
 4. Poznámky k verzi: `První verze.`
 5. Uložit → Zkontrolovat vydání → **Spustit uzavřené testování**.
 6. Pošlete testerům odkaz pro přihlášení (je v sekci Testeři). Každý se musí přihlásit a aplikaci nainstalovat. Po dobu **14 dní** ji musí mít nainstalovanou.
@@ -66,7 +66,7 @@ Kontrola od Googlu trvá obvykle pár dní, u aplikací pro děti může být de
 
 ## 5. Produkční verze
 
-Po schválení přístupu: Produkční verze → Vytvořit vydání → „Přidat z knihovny“ (stejný `prasatko-1.0.2.aab`) → Země: Česko a Slovensko (nebo všechny) → Spustit.
+Po schválení přístupu: Produkční verze → Vytvořit vydání → „Přidat z knihovny“ (stejný `prasatko-1.0.3.aab`) → Země: Česko a Slovensko (nebo všechny) → Spustit.
 
 ## Aktualizace aplikace později
 

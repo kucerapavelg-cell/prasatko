@@ -57,6 +57,8 @@ public class MainActivity extends Activity {
             if (Build.VERSION.SDK_INT >= 30) {
                 Insets i = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
                 v.setPadding(i.left, i.top, i.right, i.bottom);
+                // odsazení už udělal tenhle rámeček; stránce ho nepředávat, jinak ho přidá podruhé
+                return WindowInsets.CONSUMED;
             }
             return insets;
         });
@@ -138,7 +140,7 @@ public class MainActivity extends Activity {
     private void hideSystemBars() {
         if (Build.VERSION.SDK_INT >= 30) {
             getWindow().setDecorFitsSystemWindows(false);
-            WindowInsetsController c = web.getWindowInsetsController();
+            WindowInsetsController c = getWindow().getInsetsController();
             if (c != null) {
                 c.hide(WindowInsets.Type.systemBars());
                 c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
